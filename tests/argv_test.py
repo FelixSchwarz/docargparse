@@ -30,7 +30,10 @@ def read(
     options_first: bool = False,
     allow_abbrev: bool = False,
 ) -> tuple[list[tuple[str, Optional[str]]], list[str], Optional[str]]:
-    table = OptionTable(_OPTIONS, implicit_options=["-h", "--help"])
+    table = OptionTable(
+        _OPTIONS,
+        implicit_options=[Option(name, (name,), takes_value=False) for name in ("-h", "--help")],
+    )
     arguments = read_argv(
         argv.split(), table, dialect, options_first=options_first, allow_abbrev=allow_abbrev
     )
@@ -80,7 +83,7 @@ def test_implicit_options_can_not_be_abbreviated() -> None:
 
 def test_abbreviation_is_more_important_than_implicit_option() -> None:
     options = [Option("--helper", ("--helper",), takes_value=True)]
-    table = OptionTable(options, ["--help"])
+    table = OptionTable(options, [Option("--help", ("--help",), takes_value=False)])
     for allow_abbrev, expected in ((True, "--helper"), (False, "--help")):
         option = table.find("--help", allow_abbrev=allow_abbrev)
         assert option is not None and option.key == expected

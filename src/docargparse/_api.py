@@ -22,6 +22,7 @@ def build_parser(
     allow_abbrev: bool = False,
     help: bool = True,
     version: Optional[object] = None,
+    completion: bool = True,
 ) -> UsageParser:
     """
     Build an `ArgumentParser` from a docstring (or the result of `parse_spec()`).
@@ -30,11 +31,12 @@ def build_parser(
     - `allow_abbrev`: Accept unique abbreviations of long options.
     - `help`: Print the docstring for "-h" and "--help" even if it does not declare these options.
     - `version`: If set, "--version" prints this value.
+    - `completion`: "--print-completion bash" prints a completion script.
 
     Raises a `SpecError` if the docstring is invalid or uses an unsupported pattern.
     """
     spec = doc if isinstance(doc, Spec) else parse_spec(doc)
-    plan = compile_plan(spec, exit_options(help=help, version=version))
+    plan = compile_plan(spec, exit_options(help=help, version=version, completion=completion))
     return UsageParser(
         plan,
         _ARGPARSE_DIALECT,
@@ -43,6 +45,7 @@ def build_parser(
         allow_abbrev=allow_abbrev,
         help=help,
         version=version,
+        completion=completion,
     )
 
 
@@ -52,6 +55,7 @@ def parse_argv(
     help: bool = True,
     version: Optional[object] = None,
     options_first: bool = False,
+    completion: bool = True,
     allow_abbrev: bool = False,
 ) -> dict[str, Any]:
     """
@@ -63,13 +67,14 @@ def parse_argv(
     # docopt ignores an empty version.
     version = version or None
     parser = UsageParser(
-        compile_plan(spec, exit_options(help=help, version=version)),
+        compile_plan(spec, exit_options(help=help, version=version, completion=completion)),
         _DOCOPT_DIALECT,
         attribute_names={},
         options_first=options_first,
         allow_abbrev=allow_abbrev,
         help=help,
         version=version,
+        completion=completion,
     )
     _, values = parser.parse_values(argv)
     return values

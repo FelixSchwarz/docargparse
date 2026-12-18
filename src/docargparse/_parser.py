@@ -12,6 +12,7 @@ from docargparse._argv import (
     read_argv,
     unprotect,
 )
+from docargparse._completion import bash_completion
 from docargparse._errors import UsageError
 from docargparse._plan import Option, ParserPlan, Positional
 from docargparse._result import Value, complete_values, update_namespace
@@ -22,15 +23,20 @@ __all__ = ["UsageParser", "exit_options"]
 _N = TypeVar("_N")
 _HELP_OPTIONS = ("-h", "--help")
 _VERSION_OPTION = "--version"
+_COMPLETION_OPTION = "--print-completion"
 # All other destinations are keys from the docstring which are never empty.
 _COMMAND_DEST = ""
 
 
-def exit_options(*, help: bool, version: Optional[object]) -> tuple[str, ...]:
+def exit_options(*, help: bool, version: Optional[object], completion: bool) -> tuple[Option, ...]:
     """
-    Return the flags which print something and end the program.
+    Return the options which print something and end the program.
     """
-    return (*(_HELP_OPTIONS if help else ()), *(() if version is None else (_VERSION_OPTION,)))
+    flags = (*(_HELP_OPTIONS if help else ()), *(() if version is None else (_VERSION_OPTION,)))
+    options = [Option(name, (name,), takes_value=False) for name in flags]
+    if completion:
+        options.append(Option(_COMPLETION_OPTION, (_COMPLETION_OPTION,), takes_value=True))
+    return tuple(options)
 
 
 class UsageParser(argparse.ArgumentParser):
@@ -48,6 +54,7 @@ class UsageParser(argparse.ArgumentParser):
         allow_abbrev: bool,
         help: bool,
         version: Optional[object],
+        completion: bool,
     ) -> None:
         super().__init__(prog=plan.prog, add_help=False, allow_abbrev=False)
         self._plan = plan
@@ -57,7 +64,9 @@ class UsageParser(argparse.ArgumentParser):
         self._allow_abbrev = allow_abbrev
         self._help = help
         self._version = version
-        self._option_table = OptionTable(plan.options, exit_options(help=help, version=version))
+        self._completion = completion
+        self._exit_options = exit_options(help=help, version=version, completion=completion)
+        self._option_table = OptionTable(plan.options, self._exit_options)
         self._add_options()
         self._add_positionals()
 
@@ -167,7 +176,7 @@ class UsageParser(argparse.ArgumentParser):
             )
         except ArgvError as e:
             self.error(str(e))
-        self._handle_help_and_version(arguments)
+        self._handle_exit_options(arguments)
         if arguments.unknown_option:
             self.error(f"unknown option {arguments.unknown_option}")
 
@@ -182,13 +191,26 @@ class UsageParser(argparse.ArgumentParser):
             self.error(f"unknown command (choose from {choices})")
         return arguments
 
-    def _handle_help_and_version(self, arguments: Arguments) -> None:
+    def _handle_exit_options(self, arguments: Arguments) -> None:
         flags = {option.key for option, _ in arguments.options if not option.takes_value}
         if self._help and not flags.isdisjoint(_HELP_OPTIONS):
             self.print_help()
             self.exit()
         if self._version is not None and _VERSION_OPTION in flags:
             sys.stdout.write(f"{self._version}\n")
+            self.exit()
+        shells = [value for option, value in arguments.options if option.key == _COMPLETION_OPTION]
+        if self._completion and shells and shells[0] is not None:
+            if shells[0] != "bash":
+                self.error(f"{_COMPLETION_OPTION} only supports bash")
+            sys.stdout.write(
+                bash_completion(
+                    self._plan,
+                    self._exit_options,
+                    options_first=self._options_first,
+                    allow_abbrev=self._allow_abbrev,
+                )
+            )
             self.exit()
 
     def _to_argparse(self, arguments: Arguments) -> list[str]:

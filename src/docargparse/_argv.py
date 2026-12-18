@@ -33,13 +33,9 @@ class Arguments:
 
 
 class OptionTable:
-    def __init__(self, options: Iterable[Option], implicit_options: Iterable[str]) -> None:
+    def __init__(self, options: Iterable[Option], implicit_options: Iterable[Option]) -> None:
         self._declared = {name: option for option in options for name in option.spellings}
-        self._implicit = {
-            name: Option(name, (name,), takes_value=False)
-            for name in implicit_options
-            if name not in self._declared
-        }
+        self._implicit = {name: option for option in implicit_options for name in option.spellings}
 
     def find(self, name: str, *, allow_abbrev: bool) -> Optional[Option]:
         exact = self._declared.get(name)

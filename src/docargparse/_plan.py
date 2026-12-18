@@ -119,10 +119,11 @@ class ParserPlan:
         return tuple(branch.command for branch in self.branches if branch.command is not None)
 
 
-def compile_plan(spec: Spec, exit_options: Collection[str] = ()) -> ParserPlan:
+def compile_plan(spec: Spec, exit_options: Iterable[Option] = ()) -> ParserPlan:
     notes: list[Note] = []
     # "tool --help" ends before the usage patterns matter.
-    exit_keys = {o.key for o in spec.options if o.key in exit_options and not o.takes_value}
+    exit_signatures = {(option.key, option.takes_value) for option in exit_options}
+    exit_keys = {o.key for o in spec.options if (o.key, o.takes_value) in exit_signatures}
     patterns = [p for p in spec.usage if not _is_exit_pattern(p, exit_keys)] or spec.usage[:1]
     branches = tuple(_BranchReader(spec, notes).read(pattern) for pattern in patterns)
     _check_commands(spec, patterns, branches)
