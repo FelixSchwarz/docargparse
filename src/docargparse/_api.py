@@ -3,7 +3,7 @@ from typing import Any, Optional, Union
 
 from docargparse._argv import Dialect
 from docargparse._grammar import parse_spec
-from docargparse._parser import UsageParser
+from docargparse._parser import UsageParser, exit_options
 from docargparse._plan import compile_plan
 from docargparse._result import attribute_names
 from docargparse.ast import Spec
@@ -34,7 +34,7 @@ def build_parser(
     Raises a `SpecError` if the docstring is invalid or uses an unsupported pattern.
     """
     spec = doc if isinstance(doc, Spec) else parse_spec(doc)
-    plan = compile_plan(spec)
+    plan = compile_plan(spec, exit_options(help=help, version=version))
     return UsageParser(
         plan,
         _ARGPARSE_DIALECT,
@@ -63,7 +63,7 @@ def parse_argv(
     # docopt ignores an empty version.
     version = version or None
     parser = UsageParser(
-        compile_plan(spec),
+        compile_plan(spec, exit_options(help=help, version=version)),
         _DOCOPT_DIALECT,
         attribute_names={},
         options_first=options_first,

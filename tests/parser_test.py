@@ -220,6 +220,33 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
     assert failure(capsys, parser, ["--version"]) == "tool: error: unknown option --version"
 
 
+@pytest.mark.parametrize("pattern", ["-h | --help | --version", "(-h | --help)", "--version"])
+def test_usage_line_which_only_shows_help_or_version(pattern: str) -> None:
+    doc = f"Usage:\n  tool add <x>\n  tool {pattern}\n  tool list\n\n-h, --help"
+    args = build_parser(doc, version="1.2").parse_args(["add", "1"])
+    assert (args.command, args.x) == ("add", "1")
+    doc = f"Usage: tool <x>\n       tool {pattern}"
+    assert build_parser(doc, version="1.2").parse_args(["a"]).x == "a"
+
+
+def test_usage_lines_which_only_show_help_and_version(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    parser = build_parser("Usage: tool --help\n       tool --version", version="1.2")
+    with pytest.raises(SystemExit) as exc_info:
+        parser.parse_args(["--version"])
+    assert (exc_info.value.code, capsys.readouterr().out) == (0, "1.2\n")
+    assert "required: --help" in failure(capsys, parser, [])
+
+
+@pytest.mark.parametrize(
+    "pattern", ["--version", "[--help]", "--help <topic>", "--help | --all", "--help=TOPIC"]
+)
+def test_other_usage_lines_with_help_or_version_are_regular_patterns(pattern: str) -> None:
+    with pytest.raises(UnsupportedPattern):
+        build_parser(f"Usage: tool add <x>\n       tool {pattern}")
+
+
 def test_format_usage() -> None:
     assert build_parser("Text\n\n  usage: tool\n    <x>\n\nMore").format_usage() == (
         "usage: tool\n    <x>\n"

@@ -5,6 +5,7 @@ Every node must end up in a rule. If there is no rule which enforces the conditi
 pattern is rejected. Otherwise a program would silently accept arguments which its usage forbids.
 """
 
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import NoReturn, Optional
@@ -118,10 +119,13 @@ class ParserPlan:
         return tuple(branch.command for branch in self.branches if branch.command is not None)
 
 
-def compile_plan(spec: Spec) -> ParserPlan:
+def compile_plan(spec: Spec, exit_options: Collection[str] = ()) -> ParserPlan:
     notes: list[Note] = []
-    branches = tuple(_BranchReader(spec, notes).read(pattern) for pattern in spec.usage)
-    _check_commands(spec, branches)
+    # "tool --help" ends before the usage patterns matter.
+    exit_keys = {o.key for o in spec.options if o.key in exit_options and not o.takes_value}
+    patterns = [p for p in spec.usage if not _is_exit_pattern(p, exit_keys)] or spec.usage[:1]
+    branches = tuple(_BranchReader(spec, notes).read(pattern) for pattern in patterns)
+    _check_commands(spec, patterns, branches)
     options = tuple(
         Option(option.key, option.spellings, option.takes_value, option.metavar, option.description)
         for option in spec.options
@@ -144,11 +148,18 @@ def _strip_blank_lines(text: str) -> str:
     return "\n".join(lines)
 
 
-def _check_commands(spec: Spec, branches: tuple[Branch, ...]) -> None:
+def _is_exit_pattern(pattern: Sequence, exit_keys: Collection[str]) -> bool:
+    item = _unwrap(pattern)
+    alternatives = item.alternatives if isinstance(item, Choice) else (item,)
+    items = [_unwrap(alternative) for alternative in alternatives]
+    return all(isinstance(item, OptionRef) and item.key in exit_keys for item in items)
+
+
+def _check_commands(spec: Spec, patterns: Iterable[Sequence], branches: tuple[Branch, ...]) -> None:
     if len(branches) == 1:
         return
     seen: dict[str, Span] = {}
-    for branch, pattern in zip(branches, spec.usage):
+    for branch, pattern in zip(branches, patterns):
         if branch.command is None:
             reason = "Multiple usage patterns are only supported if each one starts with a command."
             raise UnsupportedPattern(reason, spec.source, pattern.span)
