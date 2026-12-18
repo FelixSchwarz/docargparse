@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "docargparse"
-version = "0.1.0.dev0"
+version = "0.4.0b1"
 description = "Build argparse parsers from docopt-style docstrings."
 readme = "README.md"
 requires-python = ">=3.9"

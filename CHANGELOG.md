@@ -1,5 +1,5 @@
-0.1.0 (unreleased)
-------------------
+0.4.0b1 (2026-12-18)
+--------------------
 
 - `build_parser()` translates a docopt-style docstring to an `argparse.ArgumentParser`
 - `parse_argv()` returns the same results as docopt 0.6.2 to simplify migrations
