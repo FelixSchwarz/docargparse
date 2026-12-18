@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "docargparse"
+version = "0.1.0.dev0"
+description = "Build argparse parsers from docopt-style docstrings."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE.txt"]
+authors = [{ name = "Felix Schwarz", email = "felix.schwarz@oss.schwarz.eu" }]
+dependencies = []
+
+[dependency-groups]
+# hatchling requests "editables" only for editable installs (e.g. "uv sync")
+build = ["editables", "hatchling"]
+dev = ["prek", "pytest", "ruff", "ty"]
+
+[tool.uv]
+exclude-newer = "7 days"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "RUF100", "TID252", "UP", "W"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+lines-after-imports = 2
+
+[tool.pytest.ini_options]
+addopts = "--strict-config --strict-markers --import-mode=importlib"
+testpaths = ["tests"]
