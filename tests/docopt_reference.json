@@ -1,0 +1,705 @@
+{
+ "alias": {
+  "--": {
+   "--debug": false,
+   "--dry-run": false,
+   "--pre-gap": false,
+   "--verbose": false,
+   "<ALBUM>": "--"
+  },
+  "-- -v": "error",
+  "--d album": "error",
+  "--debug --debug album": "error",
+  "--pre-gap album --dry-run": {
+   "--debug": false,
+   "--dry-run": true,
+   "--pre-gap": true,
+   "--verbose": false,
+   "<ALBUM>": "album"
+  },
+  "--v album": {
+   "--debug": false,
+   "--dry-run": false,
+   "--pre-gap": false,
+   "--verbose": true,
+   "<ALBUM>": "album"
+  },
+  "--verbose album": {
+   "--debug": false,
+   "--dry-run": false,
+   "--pre-gap": false,
+   "--verbose": true,
+   "<ALBUM>": "album"
+  },
+  "-1": "error",
+  "-v --verbose album": "error",
+  "-v album": {
+   "--debug": false,
+   "--dry-run": false,
+   "--pre-gap": false,
+   "--verbose": true,
+   "<ALBUM>": "album"
+  }
+ },
+ "alias with long name first": {
+  "": {
+   "--verbose": false
+  },
+  "--verbose": {
+   "--verbose": true
+  },
+  "-v": {
+   "--verbose": true
+  },
+  "a": "error"
+ },
+ "arguments for another parser": {
+  "--buffered": "error",
+  "--no play": {
+   "--buffered": false,
+   "--help": false,
+   "--max-volume": "07",
+   "--no-cover-art": true,
+   "--print-titles": false,
+   "--quiet": false,
+   "--stations": null,
+   "--test": false,
+   "<args>": [],
+   "<command>": "play"
+  },
+  "--stations a --max x play -h": {
+   "--buffered": false,
+   "--help": false,
+   "--max-volume": "x",
+   "--no-cover-art": false,
+   "--print-titles": false,
+   "--quiet": false,
+   "--stations": "a",
+   "--test": false,
+   "<args>": [
+    "-h"
+   ],
+   "<command>": "play"
+  },
+  "--test play --async a.ogg": {
+   "--buffered": false,
+   "--help": false,
+   "--max-volume": "07",
+   "--no-cover-art": false,
+   "--print-titles": false,
+   "--quiet": false,
+   "--stations": null,
+   "--test": true,
+   "<args>": [
+    "--async",
+    "a.ogg"
+   ],
+   "<command>": "play"
+  },
+  "play": {
+   "--buffered": false,
+   "--help": false,
+   "--max-volume": "07",
+   "--no-cover-art": false,
+   "--print-titles": false,
+   "--quiet": false,
+   "--stations": null,
+   "--test": false,
+   "<args>": [],
+   "<command>": "play"
+  }
+ },
+ "bullet points after the options": {
+  "": "error",
+  "--drive h --write-only audio": {
+   "--drive": "h",
+   "--non-interactive": false,
+   "--write-only": true,
+   "<COPIES>": null,
+   "<FORMAT>": "audio"
+  },
+  "--drive=h audio": {
+   "--drive": "h",
+   "--non-interactive": false,
+   "--write-only": false,
+   "<COPIES>": null,
+   "<FORMAT>": "audio"
+  },
+  "audio --drive foo 2": {
+   "--drive": "foo",
+   "--non-interactive": false,
+   "--write-only": false,
+   "<COPIES>": "2",
+   "<FORMAT>": "audio"
+  }
+ },
+ "bullet points before the usage": {
+  "": "error",
+  "--foo a": "error",
+  "a": {
+   "<filename>": "a"
+  }
+ },
+ "commands with different arguments": {
+  "album 1": {
+   "<CITY>": null,
+   "<DAY>": null,
+   "<ID>": null,
+   "<LANGUAGE>": null,
+   "<TITLE>": "1",
+   "album": true,
+   "concert": false,
+   "track": false
+  },
+  "album 1 2": "error",
+  "concert 1": "error",
+  "concert 1 2": {
+   "<CITY>": "1",
+   "<DAY>": "2",
+   "<ID>": null,
+   "<LANGUAGE>": null,
+   "<TITLE>": null,
+   "album": false,
+   "concert": true,
+   "track": false
+  },
+  "track": "error",
+  "track 1": {
+   "<CITY>": null,
+   "<DAY>": null,
+   "<ID>": "1",
+   "<LANGUAGE>": null,
+   "<TITLE>": null,
+   "album": false,
+   "concert": false,
+   "track": true
+  },
+  "track 1 2": {
+   "<CITY>": null,
+   "<DAY>": null,
+   "<ID>": "1",
+   "<LANGUAGE>": "2",
+   "<TITLE>": null,
+   "album": false,
+   "concert": false,
+   "track": true
+  }
+ },
+ "custom title for options": {
+  "": {
+   "--help": false,
+   "--quiet": false,
+   "LIBRARY": null
+  },
+  "--he": "help",
+  "--quiet --quiet music": "error",
+  "--quiet music": {
+   "--help": false,
+   "--quiet": true,
+   "LIBRARY": "music"
+  }
+ },
+ "indented docstring": {
+  "": {
+   "--quiet": false,
+   "--verbose": false
+  },
+  "--quiet": {
+   "--quiet": true,
+   "--verbose": false
+  },
+  "--quiet --quiet": "error",
+  "--quiet --verbose": "error",
+  "--verbose": {
+   "--quiet": false,
+   "--verbose": true
+  }
+ },
+ "multiple commands": {
+  "": "error",
+  "-- status cfg": "error",
+  "--json create m": "error",
+  "--json downgrade cfg -1": "error",
+  "--json squash": "error",
+  "--json status cfg": {
+   "--json": true,
+   "--quiet": false,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": null,
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": true,
+   "upgrade": false
+  },
+  "--json upgrade cfg": "error",
+  "--qu status cfg": {
+   "--json": false,
+   "--quiet": true,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": null,
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": true,
+   "upgrade": false
+  },
+  "--quiet --json create m": "error",
+  "--quiet --json downgrade cfg -1": "error",
+  "--quiet --json squash": "error",
+  "--quiet --json status cfg": "error",
+  "--quiet --json upgrade cfg": "error",
+  "--quiet --quiet status cfg": "error",
+  "--quiet create m": "error",
+  "--quiet downgrade cfg -1": {
+   "--json": false,
+   "--quiet": true,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": "-1",
+   "create": false,
+   "downgrade": true,
+   "squash": false,
+   "status": false,
+   "upgrade": false
+  },
+  "--quiet squash": "error",
+  "--quiet status cfg": {
+   "--json": false,
+   "--quiet": true,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": null,
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": true,
+   "upgrade": false
+  },
+  "--quiet upgrade cfg": {
+   "--json": false,
+   "--quiet": true,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": null,
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": false,
+   "upgrade": true
+  },
+  "create --help": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": null,
+   "<MESSAGE>": "--help",
+   "<REVISION>": null,
+   "create": true,
+   "downgrade": false,
+   "squash": false,
+   "status": false,
+   "upgrade": false
+  },
+  "create =abc": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": null,
+   "<MESSAGE>": "=abc",
+   "<REVISION>": null,
+   "create": true,
+   "downgrade": false,
+   "squash": false,
+   "status": false,
+   "upgrade": false
+  },
+  "create m": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": null,
+   "<MESSAGE>": "m",
+   "<REVISION>": null,
+   "create": true,
+   "downgrade": false,
+   "squash": false,
+   "status": false,
+   "upgrade": false
+  },
+  "downgrade cfg": "error",
+  "downgrade cfg -1": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": "-1",
+   "create": false,
+   "downgrade": true,
+   "squash": false,
+   "status": false,
+   "upgrade": false
+  },
+  "squash": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": null,
+   "<MESSAGE>": null,
+   "<REVISION>": null,
+   "create": false,
+   "downgrade": false,
+   "squash": true,
+   "status": false,
+   "upgrade": false
+  },
+  "status": "error",
+  "status --json": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": "--json",
+   "<MESSAGE>": null,
+   "<REVISION>": null,
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": true,
+   "upgrade": false
+  },
+  "status cfg": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": null,
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": true,
+   "upgrade": false
+  },
+  "status cfg --json": "error",
+  "unknown": "error",
+  "upgrade -- --": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": "--",
+   "<MESSAGE>": null,
+   "<REVISION>": "--",
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": false,
+   "upgrade": true
+  },
+  "upgrade cfg": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": null,
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": false,
+   "upgrade": true
+  },
+  "upgrade cfg --": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": "--",
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": false,
+   "upgrade": true
+  },
+  "upgrade cfg --quiet": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": "--quiet",
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": false,
+   "upgrade": true
+  },
+  "upgrade cfg 3": {
+   "--json": false,
+   "--quiet": false,
+   "<CFG>": "cfg",
+   "<MESSAGE>": null,
+   "<REVISION>": "3",
+   "create": false,
+   "downgrade": false,
+   "squash": false,
+   "status": false,
+   "upgrade": true
+  }
+ },
+ "no arguments": {
+  "": {},
+  "--foo": "error",
+  "a": "error"
+ },
+ "option name in text": {
+  "--ignore-before 1980 album tracks": {
+   "--dry-run": false,
+   "--ignore-before": "1980",
+   "<ALBUM>": "album",
+   "<TRACK_LIST>": "tracks"
+  },
+  "album": "error",
+  "album tracks": {
+   "--dry-run": false,
+   "--ignore-before": null,
+   "<ALBUM>": "album",
+   "<TRACK_LIST>": "tracks"
+  }
+ },
+ "optional argument only": {
+  "": {
+   "LIBRARY": null
+  },
+  "a b": "error",
+  "music": {
+   "LIBRARY": "music"
+  }
+ },
+ "optional before repeated argument": {
+  "a.ogg": "error",
+  "a.ogg b.ogg": {
+   "--fade-out": false,
+   "--force": false,
+   "ALBUM": "a.ogg",
+   "TRACKFILE": [
+    "b.ogg"
+   ]
+  },
+  "album --force --force a": "error",
+  "album a": {
+   "--fade-out": false,
+   "--force": false,
+   "ALBUM": "album",
+   "TRACKFILE": [
+    "a"
+   ]
+  },
+  "album a -- b": {
+   "--fade-out": false,
+   "--force": false,
+   "ALBUM": "album",
+   "TRACKFILE": [
+    "a",
+    "--",
+    "b"
+   ]
+  },
+  "album a --force b": {
+   "--fade-out": false,
+   "--force": true,
+   "ALBUM": "album",
+   "TRACKFILE": [
+    "a",
+    "b"
+   ]
+  },
+  "album a b": {
+   "--fade-out": false,
+   "--force": false,
+   "ALBUM": "album",
+   "TRACKFILE": [
+    "a",
+    "b"
+   ]
+  }
+ },
+ "optional before required argument": {
+  "--keep-order 42": "error",
+  "42": "error",
+  "phone 42": {
+   "--keep-order": false,
+   "<ID>": "42",
+   "PLAYER": "phone"
+  },
+  "phone 42 43": "error"
+ },
+ "optional before two required arguments": {
+  "--force album 1 2": {
+   "--force": true,
+   "<FIRST>": "1",
+   "<SECOND>": "2",
+   "ALBUM": "album"
+  },
+  "1": "error",
+  "1 2": "error",
+  "album 1 2": {
+   "--force": false,
+   "<FIRST>": "1",
+   "<SECOND>": "2",
+   "ALBUM": "album"
+  },
+  "album 1 2 --force": {
+   "--force": true,
+   "<FIRST>": "1",
+   "<SECOND>": "2",
+   "ALBUM": "album"
+  }
+ },
+ "options shortcut without options": {
+  "--foo album tracks": "error",
+  "album tracks": {
+   "ALBUM": "album",
+   "TRACKFILE": "tracks"
+  },
+  "tracks": "error"
+ },
+ "python keyword": {
+  "--async": "error",
+  "--async a": {
+   "--async": true,
+   "<FILE>": "a"
+  },
+  "a": {
+   "--async": false,
+   "<FILE>": "a"
+  },
+  "a --async": {
+   "--async": true,
+   "<FILE>": "a"
+  }
+ },
+ "repeated argument": {
+  "": "error",
+  "a": {
+   "<FILE>": [
+    "a"
+   ]
+  },
+  "a --foo": "error",
+  "a b": {
+   "<FILE>": [
+    "a",
+    "b"
+   ]
+  }
+ },
+ "required arguments only": {
+  "album -- 1 2": "error",
+  "album -- 2": {
+   "<ALBUM>": "album",
+   "<POSITION>": "2",
+   "<TRACK>": "--"
+  },
+  "album 1": "error",
+  "album 1 2": {
+   "<ALBUM>": "album",
+   "<POSITION>": "2",
+   "<TRACK>": "1"
+  }
+ },
+ "required option only": {
+  "": "error",
+  "--pa=file": {
+   "--path": "file"
+  },
+  "--path": "error",
+  "--path file": {
+   "--path": "file"
+  },
+  "--path=file": {
+   "--path": "file"
+  }
+ },
+ "required option with value": {
+  "--album 42 small": {
+   "--album": "42",
+   "--as-svg": false,
+   "--font": null,
+   "--shelf": null,
+   "<LAYOUT>": "small"
+  },
+  "--album=3": "error",
+  "--font f --shelf 5 small --album=3 --as-svg": {
+   "--album": "3",
+   "--as-svg": true,
+   "--font": "f",
+   "--shelf": "5",
+   "<LAYOUT>": "small"
+  },
+  "small": "error",
+  "small --album --shelf": {
+   "--album": "--shelf",
+   "--as-svg": false,
+   "--font": null,
+   "--shelf": null,
+   "<LAYOUT>": "small"
+  },
+  "small --album=": {
+   "--album": "",
+   "--as-svg": false,
+   "--font": null,
+   "--shelf": null,
+   "<LAYOUT>": "small"
+  },
+  "small --album=--": {
+   "--album": "--",
+   "--as-svg": false,
+   "--font": null,
+   "--shelf": null,
+   "<LAYOUT>": "small"
+  },
+  "small --album=3": {
+   "--album": "3",
+   "--as-svg": false,
+   "--font": null,
+   "--shelf": null,
+   "<LAYOUT>": "small"
+  }
+ },
+ "two names without a declaration": {
+  "": {
+   "--verbose": false,
+   "-v": false
+  },
+  "--verbose": {
+   "--verbose": true,
+   "-v": false
+  },
+  "--verbose -v": "error",
+  "-v": {
+   "--verbose": false,
+   "-v": true
+  }
+ },
+ "uppercase arguments": {
+  "--library=x a b": {
+   "--library": "x",
+   "NEW": "b",
+   "OLD": "a"
+  },
+  "a": "error",
+  "a b": {
+   "--library": null,
+   "NEW": "b",
+   "OLD": "a"
+  },
+  "a b c": "error"
+ },
+ "usage in first column": {
+  "": {
+   "--verbose": false,
+   "LIBRARY": null
+  },
+  "--verbose": {
+   "--verbose": true,
+   "LIBRARY": null
+  },
+  "music": {
+   "--verbose": false,
+   "LIBRARY": "music"
+  }
+ }
+}

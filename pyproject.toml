@@ -37,3 +37,5 @@ lines-after-imports = 2
 [tool.pytest.ini_options]
 addopts = "--strict-config --strict-markers --import-mode=importlib"
 testpaths = ["tests"]
+# "importlib" does not add the directory with the tests to `sys.path`.
+pythonpath = ["tests"]
