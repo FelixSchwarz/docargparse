@@ -3,7 +3,7 @@ from typing import Optional
 from docargparse.ast import Span
 
 
-__all__ = ["SpecError", "UnsupportedPattern", "UsageError", "describe_position"]
+__all__ = ["SpecError", "UnsupportedPattern", "UsageError", "describe_position", "line_and_column"]
 
 
 class SpecError(ValueError):
@@ -20,7 +20,7 @@ class SpecError(ValueError):
         self.column: Optional[int] = None
         message = reason
         if span is not None:
-            self.line, self.column = _line_and_column(source, span.start)
+            self.line, self.column = line_and_column(source, span.start)
             message = f"{_excerpt(source, span, self.line, self.column)}\n{reason}"
         super().__init__(message)
 
@@ -46,11 +46,11 @@ class UsageError(SystemExit):
 
 
 def describe_position(source: str, span: Span) -> str:
-    line, column = _line_and_column(source, span.start)
+    line, column = line_and_column(source, span.start)
     return f"line {line}, column {column}"
 
 
-def _line_and_column(source: str, index: int) -> tuple[int, int]:
+def line_and_column(source: str, index: int) -> tuple[int, int]:
     line_start = source.rfind("\n", 0, index) + 1
     return source.count("\n", 0, index) + 1, index - line_start + 1
 
