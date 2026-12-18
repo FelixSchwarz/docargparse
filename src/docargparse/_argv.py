@@ -22,6 +22,7 @@ class ArgvError(Exception):
 @dataclass(frozen=True)
 class Dialect:
     keep_separator: bool
+    error_status: int
 
 
 @dataclass(frozen=True)

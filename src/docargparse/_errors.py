@@ -3,7 +3,7 @@ from typing import Optional
 from docargparse.ast import Span
 
 
-__all__ = ["SpecError", "UnsupportedPattern", "describe_position"]
+__all__ = ["SpecError", "UnsupportedPattern", "UsageError", "describe_position"]
 
 
 class SpecError(ValueError):
@@ -29,6 +29,20 @@ class UnsupportedPattern(SpecError):
     """
     The docstring is valid but docargparse can not express it with argparse.
     """
+
+
+class UsageError(SystemExit):
+    """
+    The arguments on the command line are invalid.
+    """
+
+    def __init__(self, message: str, status: int) -> None:
+        super().__init__(message, status)
+        self.message = message
+        self.code = status
+
+    def __str__(self) -> str:
+        return self.message
 
 
 def describe_position(source: str, span: Span) -> str:

@@ -20,8 +20,8 @@ _OPTIONS = (
     Option("--quiet", ("-q", "--quiet"), takes_value=False),
     Option("--out", ("-o", "--out"), takes_value=True, metavar="FILE"),
 )
-_ARGPARSE = Dialect(keep_separator=False)
-_DOCOPT = Dialect(keep_separator=True)
+_ARGPARSE = Dialect(keep_separator=False, error_status=2)
+_DOCOPT = Dialect(keep_separator=True, error_status=1)
 
 
 def read(
