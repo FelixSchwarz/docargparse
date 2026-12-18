@@ -13,6 +13,11 @@ license-files = ["LICENSE.txt"]
 authors = [{ name = "Felix Schwarz", email = "felix.schwarz@oss.schwarz.eu" }]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/FelixSchwarz/docargparse"
+Changelog = "https://github.com/FelixSchwarz/docargparse/blob/main/CHANGELOG.md"
+"Issue tracker" = "https://github.com/FelixSchwarz/docargparse/issues"
+
 [dependency-groups]
 # hatchling requests "editables" only for editable installs (e.g. "uv sync")
 build = ["editables", "hatchling"]

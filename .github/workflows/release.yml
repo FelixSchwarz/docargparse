@@ -1,0 +1,115 @@
+name: release
+
+on:
+  push:
+    tags:
+    - "v*"
+
+# Kept read-only because the called test workflow inherits these permissions.
+permissions:
+  contents: read
+
+env:
+  UV_MALWARE_CHECK: "1"
+  UV_BUILD_CONSTRAINT: build-constraints.txt
+  UV_REQUIRE_BUILD_HASHES: "1"
+  UV_PREVIEW_FEATURES: "build-dependency-hashes,malware-check"
+
+jobs:
+  tests:
+    uses: $/.github/workflows/tests.yml
+
+  artifacts:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      is_prerelease: ${{ steps.metadata.outputs.is_prerelease }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: "latest-known"
+        # other workflow runs can write to the cache
+        enable-cache: false
+    - name: Check that the tag matches the package version
+      id: metadata
+      run: |
+        version=$(uv version --short)
+        if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+          echo "tag $GITHUB_REF_NAME does not match package version $version" >&2
+          exit 1
+        fi
+        is_prerelease=false
+        if [[ "$version" =~ (a|b|rc|\.dev)[0-9]+ ]]; then
+          is_prerelease=true
+        fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "is_prerelease=$is_prerelease" >> "$GITHUB_OUTPUT"
+    - name: Build sdist and wheel
+      run: |
+        uv build
+        rm dist/.gitignore
+    - name: Attest build provenance
+      uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+      with:
+        subject-path: "dist/*"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: release-artifacts
+        path: dist/*
+        if-no-files-found: error
+
+  publish:
+    needs: artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The trusted publisher on PyPI is bound to this environment.
+    environment:
+      name: pypi
+      url: https://pypi.org/p/docargparse
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        sparse-checkout: docs/release-notes
+    - name: Look for release notes
+      id: notes
+      run: |
+        notes_file="docs/release-notes/$GITHUB_REF_NAME.md"
+        if [ -f "$notes_file" ]; then
+          echo "path=$notes_file" >> "$GITHUB_OUTPUT"
+        fi
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: release-artifacts
+        path: dist
+    # The assets of immutable releases can not be changed after the publication, so the release stays
+    # a draft until the upload to PyPI was successful.
+    - name: Create draft GitHub release
+      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      with:
+        tag_name: ${{ github.ref_name }}
+        name: ${{ needs.artifacts.outputs.version }}
+        prerelease: ${{ needs.artifacts.outputs.is_prerelease }}
+        draft: true
+        body_path: ${{ steps.notes.outputs.path }}
+        files: dist/*
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+    - name: Publish GitHub release
+      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      with:
+        tag_name: ${{ github.ref_name }}
+        prerelease: ${{ needs.artifacts.outputs.is_prerelease }}
+        draft: false
