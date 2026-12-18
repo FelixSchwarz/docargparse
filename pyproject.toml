@@ -17,6 +17,7 @@ dependencies = []
 # hatchling requests "editables" only for editable installs (e.g. "uv sync")
 build = ["editables", "hatchling"]
 dev = ["prek", "pytest", "ruff", "ty"]
+package-test = ["pytest"]
 
 [tool.uv]
 exclude-newer = "7 days"
